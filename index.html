@@ -81,6 +81,25 @@
     <!-- SCAN -->
     <section id="scanPage" class="app-section" hidden>
       <h2>QR Scan</h2>
+
+      <div class="glass scan-card">
+        <div id="qrReader"></div>
+
+        <button id="switchCameraBtn" class="secondary-btn" hidden>
+          Switch Camera
+        </button>
+
+        <div id="scanResult" hidden>
+          <h3 id="scanResultTitle"></h3>
+          <div id="scanMemberDetails"></div>
+
+          <button id="nextScanBtn">
+            Next Scan
+          </button>
+        </div>
+
+        <p id="scanMessage"></p>
+      </div>
     </section>
 
     <!-- SEARCH -->
