@@ -109,9 +109,12 @@ async function loadDashboard(){
 }
 
 async function forceLogout(expired=false){
-  const token=sessionStorage.getItem("FC_TOKEN");
+  if(qrScannerRunning){
+    try{await qrScanner.stop()}catch(e){}
+    qrScannerRunning=false;
+  }
 
-  if(token){
+  if(sessionStorage.getItem("FC_TOKEN")){
     try{await api("logout")}catch(e){}
   }
 
@@ -128,16 +131,9 @@ async function forceLogout(expired=false){
   $("bottomNav").hidden=true;
   $("loginPage").hidden=false;
 
-  if(expired){
-    $("loginMessage").textContent=
-      "Session Expired. Please Login Again.";
-  }
-
-  if(qrScannerRunning){
-  qrScanner.stop().then(()=>{
-    qrScannerRunning=false;
-  }).catch(()=>{});
-  }
+  $("loginMessage").textContent=expired
+    ?"Session Expired. Please Login Again."
+    :"";
 }
 
 function resetIdleTimer(){
