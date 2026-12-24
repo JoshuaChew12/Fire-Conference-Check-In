@@ -1,4 +1,4 @@
-
+let sessionTimer=null;
 let dashboardTimer=null;
 let idleTimer=null;
 let currentPage="dashboard";
@@ -40,8 +40,23 @@ function openApp(){
   $("appPage").hidden=false;
   $("bottomNav").hidden=false;
   showPage("dashboard");
+  startSessionTimer();
   resetIdleTimer();
   startDashboardTimer();
+}
+
+function startSessionTimer(){
+  clearInterval(sessionTimer);
+  sessionTimer=setInterval(async()=>{
+    if(!sessionStorage.getItem("FC_TOKEN"))return;
+
+    try{
+      const res=await api("checkSession");
+      if(!res.success)await forceLogout(true);
+    }catch(e){
+      console.error("Session check failed:",e);
+    }
+  },5*60*1000);
 }
 
 function showPage(page){
@@ -104,6 +119,7 @@ async function forceLogout(expired=false){
 
   clearInterval(dashboardTimer);
   clearTimeout(idleTimer);
+  clearInterval(sessionTimer);
 
   clearRegisterDraft();
   resetRegisterPage();
@@ -171,25 +187,24 @@ function showManualResult(res){
   const box=$("manualResult");
   const title=$("manualResultTitle");
   const details=$("manualMemberDetails");
+  const msg=String(res.message||"").toLowerCase();
 
   box.hidden=false;
   details.innerHTML="";
 
-  const msg=String(res.message||"").toLowerCase();
-  const member=res.member||null;
-
-  if(res.success){
+  if(res.success)
     title.textContent="Check-in Successful";
-  }else if(msg.includes("already")){
+  else if(res.alreadyCheckedIn)
     title.textContent="Already Checked-in";
-  }else{
+  else if(msg.includes("invalid member id"))
     title.textContent="Invalid Member ID";
-  }
+  else
+    title.textContent=res.message||"Check-in Failed";
 
-  if(member){
+  if(res.member){
     ["memberId","chineseName","englishName","church"].forEach(key=>{
       const p=document.createElement("p");
-      p.textContent=member[key]||"";
+      p.textContent=res.member[key]||"";
       details.appendChild(p);
     });
   }
@@ -217,10 +232,15 @@ async function handleManualCheckIn(){
   showManualResult(res);
 
   const msg=String(res.message||"").toLowerCase();
-  playManualSound(
-    res.success?"success":
-    msg.includes("already")?"already":"invalid"
-  );
+  if(res.message==="Session Expired"){
+    await forceLogout(true);
+    return;
+  }
+
+  if(res.success)playManualSound("success");
+  else if(res.alreadyCheckedIn)playManualSound("already");
+  else if(msg.includes("invalid member id"))
+    playManualSound("invalid");
   }catch(e){
     $("manualResult").hidden=false;
     $("manualResultTitle").textContent=
@@ -303,11 +323,6 @@ async function handleSearch(){
       return;
     }
     const members=res.members||[];
-    
-    if(res.success===false){
-      $("searchMessage").textContent=res.message||"Search Failed";
-      return;
-    }
 
     if(!members.length){
       $("searchMessage").textContent="Member Not Found";
@@ -741,6 +756,7 @@ function resetRegisterPage(){
   $("englishNameStatus").textContent="";
   $("registerMessage").textContent="";
   $("duplicateMemberBox").hidden=true;
+  duplicateMemberId="";
 
   $("registerSuccess").hidden=true;
   $("registerForm").hidden=false;
@@ -813,12 +829,19 @@ async function handleQRDetected(decodedText){
 
     const res=await api("qrCheckIn",{memberId});
 
+    if(res.message==="Session Expired"){
+      await forceLogout(true);
+      return;
+    }
+
     if(res.success){
       showQRResult(res.member,"success");
-    }else if(String(res.message||"").toLowerCase().includes("already")){
+    }else if(res.alreadyCheckedIn){
       showQRResult(res.member,"already");
-    }else{
+    }else if(res.message==="Invalid Member ID"){
       showQRResult(null,"invalid");
+    }else{
+      $("scanMessage").textContent=res.message||"Check-in Failed";
     }
   }catch(e){
     $("scanMessage").textContent="Connection Error. Please try again.";
