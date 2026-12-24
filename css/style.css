@@ -359,3 +359,26 @@ button:disabled{
 #registerSuccess{
   padding:20px;
 }
+
+#duplicateMemberBox{
+  padding:18px;
+  margin-top:16px;
+  border:1px solid rgba(220,69,69,.25);
+}
+
+#duplicateMemberBox h3{
+  color:#dc4545;
+  margin-bottom:12px;
+}
+
+#duplicateMemberDetails p{
+  padding:9px 0;
+  margin:0;
+  border-bottom:1px solid rgba(120,150,160,.18);
+  overflow-wrap:anywhere;
+}
+
+#viewDuplicateMemberBtn{
+  width:100%;
+  margin-top:16px;
+}
