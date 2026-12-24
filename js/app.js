@@ -454,8 +454,11 @@ async function checkRegisterName(type){
   status.textContent="Checking name...";
 
   try{
+    const apiType=type==="chinese"
+      ?"chineseName":"englishName";
+
     const res=await api("checkName",{
-      type,
+      type:apiType,
       name
     });
 
@@ -623,7 +626,7 @@ function showRegistrationSuccess(member){
     const qr=document.createElement("img");
     qr.alt="Member QR Code";
     qr.src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data="+
-      encodeURIComponent(member.qrUrl);
+      encodeURIComponent(member.memberId);
 
     qrCard.appendChild(qr);
     box.appendChild(qrCard);
