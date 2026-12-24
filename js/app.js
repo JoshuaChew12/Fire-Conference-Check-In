@@ -605,6 +605,11 @@ function showRegistrationSuccess(member){
 
     qrCard.appendChild(qr);
     box.appendChild(qrCard);
+
+    qr.style.cursor="zoom-in";
+    qr.addEventListener("click",()=>{
+      openQRZoom(qr.src);
+    });
   }
 
   if(member.whatsappLink){
@@ -686,4 +691,28 @@ $("viewDuplicateMemberBtn").addEventListener("click",()=>{
   $("searchType").value="memberId";
   $("searchKeyword").value=duplicateMemberId;
   handleSearch();
+});
+
+function openQRZoom(src){
+  $("qrZoomImage").src=src;
+  $("qrZoomOverlay").hidden=false;
+  document.body.style.overflow="hidden";
+
+  requestAnimationFrame(()=>{
+    $("qrZoomContent").classList.add("show");
+  });
+}
+
+function closeQRZoom(){
+  $("qrZoomContent").classList.remove("show");
+
+  setTimeout(()=>{
+    $("qrZoomOverlay").hidden=true;
+    $("qrZoomImage").src="";
+    document.body.style.overflow="";
+  },200);
+}
+
+$("qrZoomOverlay").addEventListener("click",e=>{
+  if(e.target===$("qrZoomOverlay"))closeQRZoom();
 });
