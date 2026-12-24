@@ -319,6 +319,10 @@ async function handleSearch(){
 
   try{
     const res=await api("searchMembers",{type,keyword});
+    if(res.message==="Session Expired"){
+      await forceLogout(true);
+      return;
+    }
     if(!res.success){
       $("searchMessage").textContent=
         res.message||"Search Failed";
@@ -479,6 +483,10 @@ async function checkRegisterName(type){
       name
     });
 
+    if(res.message==="Session Expired"){
+      await forceLogout(true);
+      return;
+    }
     if(!res.success){
       status.textContent="Unable to check name. Please try again.";
       return;
@@ -561,6 +569,11 @@ async function handleRegisterSubmit(){
     msg.textContent="Registering...";
 
     const res=await api("registerMember",{data});
+
+    if(res.message==="Session Expired"){
+      await forceLogout(true);
+      return;
+    }
 
     if(!res.success){
       msg.textContent=res.message||"Registration Failed";
