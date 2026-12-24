@@ -421,6 +421,9 @@ async function checkRegisterName(type){
   const status=$(chinese?"chineseNameStatus":"englishNameStatus");
   const name=input.value.trim();
 
+  $("duplicateMemberBox").hidden=true;
+  duplicateMemberId="";
+
   nameCheckState[type]=false;
   if(!name){
     status.textContent="";
