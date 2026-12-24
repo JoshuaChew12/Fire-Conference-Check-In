@@ -310,3 +310,52 @@ button:disabled{
   width:100%;
   margin-top:20px;
 }
+
+.registered-info-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:13px 4px;
+  border-bottom:1px solid rgba(120,150,160,.18);
+  color:#078f9d;
+}
+
+.registered-info-row span:last-child{
+  color:inherit;
+  overflow-wrap:anywhere;
+}
+
+.registered-member-id{
+  display:block;
+  width:100%;
+  border:0;
+  background:transparent;
+  color:#078fbd;
+  font-size:28px;
+  font-weight:700;
+  text-align:center;
+  padding:20px 0;
+}
+
+.registered-qr-card{
+  margin:20px auto;
+  padding:18px;
+  width:100%;
+  max-width:300px;
+  border:1px solid rgba(120,150,160,.25);
+  border-radius:16px;
+  background:rgba(255,255,255,.35);
+  text-align:center;
+}
+
+.registered-qr-card img{
+  display:block;
+  width:100%;
+  background:#fff;
+  border-radius:8px;
+  padding:10px;
+}
+
+#registerSuccess{
+  padding:20px;
+}
