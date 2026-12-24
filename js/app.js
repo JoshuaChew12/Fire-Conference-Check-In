@@ -58,6 +58,7 @@ function showPage(page){
 
   if(page==="dashboard")loadDashboard();
   if(page==="manual")$("manualMemberId").focus();
+  if(page==="register"){restoreRegisterDraft();$("regChineseName").focus();}
 }
 
 async function loadDashboard(){
@@ -86,6 +87,7 @@ async function forceLogout(expired=false){
 
   clearInterval(dashboardTimer);
   clearTimeout(idleTimer);
+  clearRegisterDraft();
 
   if(token){
     try{await api("logout")}catch(e){}
@@ -357,3 +359,282 @@ $("searchKeyword").addEventListener("keydown",e=>{
 });
 
 $("newSearchBtn").addEventListener("click",resetSearch);
+
+const REGISTER_DRAFT_KEY="FC_REGISTER_DRAFT";
+
+const registerFields=[
+  "regChineseName",
+  "regEnglishName",
+  "regEmail",
+  "regPhone",
+  "regChurch",
+  "regRemarks"
+];
+
+function saveRegisterDraft(){
+  const data={};
+  registerFields.forEach(id=>{
+    data[id]=$(id).value;
+  });
+  localStorage.setItem(REGISTER_DRAFT_KEY,JSON.stringify(data));
+}
+
+function restoreRegisterDraft(){
+  const saved=localStorage.getItem(REGISTER_DRAFT_KEY);
+  if(!saved)return;
+
+  try{
+    const data=JSON.parse(saved);
+    registerFields.forEach(id=>{
+      if(data[id]!==undefined)$(id).value=data[id];
+    });
+  }catch(e){
+    localStorage.removeItem(REGISTER_DRAFT_KEY);
+  }
+}
+
+function clearRegisterDraft(){
+  localStorage.removeItem(REGISTER_DRAFT_KEY);
+}
+
+registerFields.forEach(id=>{
+  $(id).addEventListener("input",saveRegisterDraft);
+});
+
+$("registerResetBtn").addEventListener("click",()=>{
+  registerFields.forEach(id=>$(id).value="");
+  clearRegisterDraft();
+  $("registerMessage").textContent="";
+  $("regChineseName").focus();
+});
+
+restoreRegisterDraft();
+
+const nameCheckState={
+  chinese:false,
+  english:false
+};
+
+async function checkRegisterName(type){
+  const chinese=type==="chinese";
+  const input=$(chinese?"regChineseName":"regEnglishName");
+  const status=$(chinese?"chineseNameStatus":"englishNameStatus");
+  const name=input.value.trim();
+
+  nameCheckState[type]=false;
+  if(!name){
+    status.textContent="";
+    return;
+  }
+
+  status.textContent="Checking name...";
+
+  try{
+    const res=await api("checkName",{
+      type,
+      name
+    });
+
+    if(!res.success){
+      status.textContent="Unable to check name. Please try again.";
+      return;
+    }
+
+    if(res.available){
+      nameCheckState[type]=true;
+      status.textContent="Name available.";
+      status.style.color="#159b70";
+    }else{
+      status.textContent="Name already exists.";
+      status.style.color="#dc4545";
+    }
+  }catch(e){
+    status.textContent="Unable to check name. Please try again.";
+  }
+}
+
+$("regChineseName").addEventListener("blur",()=>{
+  checkRegisterName("chinese");
+});
+
+$("regEnglishName").addEventListener("blur",()=>{
+  checkRegisterName("english");
+});
+
+["regChineseName","regEnglishName"].forEach((id,i)=>{
+  $(id).addEventListener("input",()=>{
+    nameCheckState[i===0?"chinese":"english"]=false;
+    const status=$(i===0?"chineseNameStatus":"englishNameStatus");
+    status.textContent="";
+  });
+});
+
+async function handleRegisterSubmit(){
+  const btn=$("registerSubmitBtn");
+  const msg=$("registerMessage");
+
+  const data={
+    chineseName:$("regChineseName").value.trim(),
+    englishName:$("regEnglishName").value.trim(),
+    email:$("regEmail").value.trim().toLowerCase(),
+    phone:$("regPhone").value.trim(),
+    church:$("regChurch").value.trim(),
+    remarks:$("regRemarks").value.trim()
+  };
+
+  if(!data.chineseName||!data.englishName||
+     !data.email||!data.phone||!data.church){
+    msg.textContent="Please complete all required fields.";
+    return;
+  }
+
+  if(data.remarks.length>500){
+    msg.textContent="Remarks cannot exceed 500 characters.";
+    return;
+  }
+
+  btn.disabled=true;
+  msg.textContent="Checking names...";
+
+  try{
+    await Promise.all([
+      checkRegisterName("chinese"),
+      checkRegisterName("english")
+    ]);
+
+    if(!nameCheckState.chinese||!nameCheckState.english){
+      msg.textContent="Please check both names before registration.";
+      return;
+    }
+
+    data.englishName=data.englishName
+      .toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+
+    data.church=data.church
+      .toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+
+    msg.textContent="Registering...";
+
+    const res=await api("registerMember",{data});
+
+    if(!res.success){
+      msg.textContent=res.message||"Registration Failed";
+      return;
+    }
+
+    clearRegisterDraft();
+    showRegistrationSuccess(res.member);
+
+  }catch(e){
+    msg.textContent="Unable to register. Please try again.";
+  }finally{
+    btn.disabled=false;
+  }
+}
+
+function showRegistrationSuccess(member){
+  if(!member)return;
+
+  $("registerForm").hidden=true;
+  $("registerSuccess").hidden=false;
+
+  const box=$("registeredMemberDetails");
+  box.innerHTML="";
+
+  const addRow=(icon,value)=>{
+    const row=document.createElement("div");
+    row.className="registered-info-row";
+
+    const symbol=document.createElement("span");
+    symbol.textContent=icon;
+
+    const text=document.createElement("span");
+    text.textContent=value||"-";
+
+    row.append(symbol,text);
+    box.appendChild(row);
+  };
+
+  const memberId=document.createElement("button");
+  memberId.type="button";
+  memberId.className="registered-member-id";
+  memberId.textContent=member.memberId||"";
+  memberId.addEventListener("click",async()=>{
+    try{
+      await navigator.clipboard.writeText(member.memberId);
+      memberId.textContent="Copied!";
+      setTimeout(()=>{
+        memberId.textContent=member.memberId;
+      },2000);
+    }catch(e){}
+  });
+
+  box.appendChild(memberId);
+
+  addRow("👤",member.chineseName);
+  addRow("👤",member.englishName);
+  addRow("☎",member.phone);
+  addRow("⌂",member.church);
+
+  const emailRow=document.createElement("div");
+  emailRow.className="registered-info-row";
+
+  const emailIcon=document.createElement("span");
+  emailIcon.textContent="✉";
+
+  const emailStatus=document.createElement("span");
+  emailStatus.textContent=member.emailStatus||"Failed";
+  emailStatus.style.color=
+    member.emailStatus==="Sent"?"#159b70":"#dc4545";
+
+  emailRow.append(emailIcon,emailStatus);
+  box.appendChild(emailRow);
+
+  if(member.qrUrl){
+    const qrCard=document.createElement("div");
+    qrCard.className="registered-qr-card";
+
+    const qr=document.createElement("img");
+    qr.alt="Member QR Code";
+    qr.src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data="+
+      encodeURIComponent(member.qrUrl);
+
+    qrCard.appendChild(qr);
+    box.appendChild(qrCard);
+  }
+
+  if(member.whatsappLink){
+    const wa=document.createElement("a");
+    wa.href=member.whatsappLink;
+    wa.target="_blank";
+    wa.rel="noopener";
+    wa.className="whatsapp-link";
+    wa.textContent="Open WhatsApp";
+    box.appendChild(wa);
+  }
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+$("registerSubmitBtn").addEventListener(
+  "click",handleRegisterSubmit
+);
+
+$("registerAnotherBtn").addEventListener("click",()=>{
+  registerFields.forEach(id=>$(id).value="");
+
+  clearRegisterDraft();
+
+  nameCheckState.chinese=false;
+  nameCheckState.english=false;
+
+  $("chineseNameStatus").textContent="";
+  $("englishNameStatus").textContent="";
+  $("registerMessage").textContent="";
+
+  $("registerSuccess").hidden=true;
+  $("registerForm").hidden=false;
+
+  $("regChineseName").focus();
+  window.scrollTo({top:0,behavior:"smooth"});
+});
