@@ -2,6 +2,7 @@
 let dashboardTimer=null;
 let idleTimer=null;
 let currentPage="dashboard";
+let registerCompleted=false;
 const IDLE_LIMIT=30*60*1000;
 
 const $=id=>document.getElementById(id);
@@ -47,6 +48,9 @@ function showPage(page){
   if(!allowed.includes(page))return;
 
   currentPage=page;
+  if(page!=="register"&&registerCompleted){
+  resetRegisterPage();
+  }
 
   allowed.forEach(name=>{
     $(name+"Page").hidden=name!==page;
@@ -87,6 +91,7 @@ async function forceLogout(expired=false){
 
   clearInterval(dashboardTimer);
   clearTimeout(idleTimer);
+  resetRegisterPage();
   clearRegisterDraft();
 
   if(token){
@@ -538,6 +543,7 @@ async function handleRegisterSubmit(){
 
 function showRegistrationSuccess(member){
   if(!member)return;
+  registerCompleted=true;
 
   $("registerForm").hidden=true;
   $("registerSuccess").hidden=false;
@@ -716,3 +722,22 @@ function closeQRZoom(){
 $("qrZoomOverlay").addEventListener("click",e=>{
   if(e.target===$("qrZoomOverlay"))closeQRZoom();
 });
+
+function resetRegisterPage(){
+  registerFields.forEach(id=>$(id).value="");
+
+  clearRegisterDraft();
+
+  nameCheckState.chinese=false;
+  nameCheckState.english=false;
+
+  $("chineseNameStatus").textContent="";
+  $("englishNameStatus").textContent="";
+  $("registerMessage").textContent="";
+  $("duplicateMemberBox").hidden=true;
+
+  $("registerSuccess").hidden=true;
+  $("registerForm").hidden=false;
+
+  registerCompleted=false;
+}
