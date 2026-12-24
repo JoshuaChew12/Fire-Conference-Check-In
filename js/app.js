@@ -447,6 +447,7 @@ async function checkRegisterName(type){
     }else{
       status.textContent="Name already exists.";
       status.style.color="#dc4545";
+      await showDuplicateMember(type,name);
     }
   }catch(e){
     status.textContent="Unable to check name. Please try again.";
@@ -637,4 +638,49 @@ $("registerAnotherBtn").addEventListener("click",()=>{
 
   $("regChineseName").focus();
   window.scrollTo({top:0,behavior:"smooth"});
+});
+
+let duplicateMemberId="";
+
+async function showDuplicateMember(type,name){
+  const res=await api("searchMembers",{
+    type:type==="chinese"?"chineseName":"englishName",
+    keyword:name
+  });
+
+  const members=Array.isArray(res)?res:(res.members||[]);
+  if(!members.length)return;
+
+  const member=members[0];
+  duplicateMemberId=member.memberId;
+
+  const box=$("duplicateMemberBox");
+  const details=$("duplicateMemberDetails");
+
+  details.innerHTML="";
+
+  [
+    ["Member ID",member.memberId],
+    ["Chinese Name",member.chineseName],
+    ["English Name",member.englishName],
+    ["Email",member.email],
+    ["Phone",member.phone],
+    ["Church",member.church],
+    ["Check-in Status",member.checkedIn?"Checked-in":"Not Checked-in"]
+  ].forEach(([label,value])=>{
+    const row=document.createElement("p");
+    row.textContent=label+": "+(value??"-");
+    details.appendChild(row);
+  });
+
+  box.hidden=false;
+}
+
+$("viewDuplicateMemberBtn").addEventListener("click",()=>{
+  if(!duplicateMemberId)return;
+
+  showPage("search");
+  $("searchType").value="memberId";
+  $("searchKeyword").value=duplicateMemberId;
+  handleSearch();
 });
