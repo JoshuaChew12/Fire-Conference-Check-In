@@ -62,6 +62,13 @@ function showPage(page){
 
   if(page==="dashboard")loadDashboard();
   if(page==="manual")$("manualMemberId").focus();
+  if(page==="scan")startQRScanner();
+
+  if(page!=="scan"&&qrScannerRunning){
+    qrScanner.stop().then(()=>{
+      qrScannerRunning=false;
+    }).catch(()=>{});
+  }
   if(page==="register"){restoreRegisterDraft();$("regChineseName").focus();}
 }
 
@@ -728,3 +735,127 @@ function resetRegisterPage(){
 
   registerCompleted=false;
 }
+
+let qrScanner=null;
+let qrCameras=[];
+let qrCameraIndex=0;
+let qrScanLocked=false;
+let qrScannerRunning=false;
+
+async function startQRScanner(){
+  if(qrScannerRunning)return;
+
+  $("scanMessage").textContent="Starting camera...";
+  $("scanResult").hidden=true;
+
+  try{
+    if(!manualAudio){
+      manualAudio=new (
+        window.AudioContext||window.webkitAudioContext
+      )();
+    }
+
+    if(manualAudio.state==="suspended"){
+      await manualAudio.resume();
+    }
+
+    qrCameras=await Html5Qrcode.getCameras();
+
+    if(!qrCameras.length){
+      $("scanMessage").textContent="No camera found.";
+      return;
+    }
+
+    $("switchCameraBtn").hidden=qrCameras.length<2;
+
+    if(!qrScanner)qrScanner=new Html5Qrcode("qrReader");
+
+    await qrScanner.start(
+      qrCameras[qrCameraIndex].id,
+      {fps:10,qrbox:{width:250,height:250}},
+      handleQRDetected,
+      ()=>{}
+    );
+
+    qrScannerRunning=true;
+    $("scanMessage").textContent="Ready to Scan";
+  }catch(e){
+    $("scanMessage").textContent=
+      "Unable to access camera. Please allow camera permission.";
+  }
+}
+
+async function handleQRDetected(decodedText){
+  if(qrScanLocked)return;
+
+  qrScanLocked=true;
+  $("scanMessage").textContent="Checking Member...";
+
+  try{
+    const memberId=decodedText.trim().toUpperCase();
+
+    if(!/^FC\d+$/.test(memberId)){
+      showQRResult(null,"invalid");
+      return;
+    }
+
+    const res=await api("qrCheckIn",{memberId});
+
+    if(res.success){
+      showQRResult(res.member,"success");
+    }else if(String(res.message||"").toLowerCase().includes("already")){
+      showQRResult(res.member,"already");
+    }else{
+      showQRResult(null,"invalid");
+    }
+  }catch(e){
+    $("scanMessage").textContent="Connection Error. Please try again.";
+    qrScanLocked=false;
+  }
+}
+
+function showQRResult(member,type){
+  $("scanResult").hidden=false;
+  $("scanMemberDetails").innerHTML="";
+  $("scanMessage").textContent="";
+
+  const titles={
+    success:"Check-in Successful",
+    already:"Already Checked-in",
+    invalid:"Invalid Member ID"
+  };
+
+  $("scanResultTitle").textContent=titles[type];
+
+  if(member){
+    ["memberId","chineseName","englishName","church"].forEach(key=>{
+      const p=document.createElement("p");
+      p.textContent=member[key]||"";
+      $("scanMemberDetails").appendChild(p);
+    });
+  }
+
+  playManualSound(type);
+}
+
+$("nextScanBtn").addEventListener("click",()=>{
+  qrScanLocked=false;
+  $("scanResult").hidden=true;
+  $("scanMemberDetails").innerHTML="";
+  $("scanMessage").textContent="Ready to Scan";
+});
+
+$("switchCameraBtn").addEventListener("click",async()=>{
+  if(qrCameras.length<2||!qrScannerRunning)return;
+
+  try{
+    await qrScanner.stop();
+    qrScannerRunning=false;
+
+    qrCameraIndex=(qrCameraIndex+1)%qrCameras.length;
+
+    await startQRScanner();
+  }catch(e){
+    $("scanMessage").textContent="Unable to switch camera.";
+  }
+});
