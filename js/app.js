@@ -57,6 +57,7 @@ function showPage(page){
   });
 
   if(page==="dashboard")loadDashboard();
+  if(page==="manual")$("manualMemberId").focus();
 }
 
 async function loadDashboard(){
@@ -147,3 +148,76 @@ async function initApp(){
 
 initApp();
 startDashboardTimer();
+
+function showManualResult(res){
+  const box=$("manualResult");
+  const title=$("manualResultTitle");
+  const details=$("manualMemberDetails");
+
+  box.hidden=false;
+  details.innerHTML="";
+
+  const msg=String(res.message||"").toLowerCase();
+  const member=res.member||null;
+
+  if(res.success){
+    title.textContent="Check-in Successful";
+  }else if(msg.includes("already")){
+    title.textContent="Already Checked-in";
+  }else{
+    title.textContent="Invalid Member ID";
+  }
+
+  if(member){
+    ["memberId","chineseName","englishName","church"].forEach(key=>{
+      const p=document.createElement("p");
+      p.textContent=member[key]||"";
+      details.appendChild(p);
+    });
+  }
+}
+
+async function handleManualCheckIn(){
+  const input=$("manualMemberId");
+  const id=input.value.trim().toUpperCase();
+
+  input.value=id;
+  if(!id)return;
+
+  $("manualCheckInBtn").disabled=true;
+
+  try{
+    const res=await api("manualCheckIn",{memberId:id});
+    showManualResult(res);
+  }catch(e){
+    $("manualResult").hidden=false;
+    $("manualResultTitle").textContent=
+      "Connection Error. Please try again.";
+    $("manualMemberDetails").innerHTML="";
+  }finally{
+    $("manualCheckInBtn").disabled=false;
+  }
+}
+
+function resetManualCheckIn(){
+  $("manualMemberId").value="";
+  $("manualResult").hidden=true;
+  $("manualMemberDetails").innerHTML="";
+  $("manualMemberId").focus();
+}
+
+$("manualMemberId").addEventListener("input",e=>{
+  e.target.value=e.target.value.toUpperCase();
+});
+
+$("manualMemberId").addEventListener("keydown",e=>{
+  if(e.key==="Enter")handleManualCheckIn();
+});
+
+$("manualCheckInBtn").addEventListener(
+  "click",handleManualCheckIn
+);
+
+$("manualNextBtn").addEventListener(
+  "click",resetManualCheckIn
+);
