@@ -195,8 +195,14 @@ async function handleManualCheckIn(){
   $("manualCheckInBtn").disabled=true;
 
   try{
-    const res=await api("manualCheckIn",{memberId:id});
-    showManualResult(res);
+  const res=await api("manualCheckIn",{memberId:id});
+  showManualResult(res);
+
+  const msg=String(res.message||"").toLowerCase();
+  playManualSound(
+    res.success?"success":
+    msg.includes("already")?"already":"invalid"
+  );
   }catch(e){
     $("manualResult").hidden=false;
     $("manualResultTitle").textContent=
