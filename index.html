@@ -49,11 +49,33 @@
       </div>
 
       <button id="logoutBtn" class="secondary-btn">Logout</button>
-    </section>
+     </section>
 
     <!-- MANUAL -->
     <section id="manualPage" class="app-section" hidden>
       <h2>Manual Check-in</h2>
+
+      <div class="glass manual-card">
+        <label for="manualMemberId">Member ID</label>
+        <input
+          id="manualMemberId"
+          type="text"
+          placeholder="Enter Member ID (e.g. FC0001)"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+        >
+
+        <button id="manualCheckInBtn">Check-in</button>
+
+        <div id="manualResult" hidden>
+          <h3 id="manualResultTitle"></h3>
+          <div id="manualMemberDetails"></div>
+          <button id="manualNextBtn" class="secondary-btn">
+            Next
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- SCAN -->
