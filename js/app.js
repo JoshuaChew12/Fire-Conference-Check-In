@@ -132,6 +132,12 @@ async function forceLogout(expired=false){
     $("loginMessage").textContent=
       "Session Expired. Please Login Again.";
   }
+
+  if(qrScannerRunning){
+  qrScanner.stop().then(()=>{
+    qrScannerRunning=false;
+  }).catch(()=>{});
+  }
 }
 
 function resetIdleTimer(){
@@ -842,6 +848,7 @@ async function handleQRDetected(decodedText){
       showQRResult(null,"invalid");
     }else{
       $("scanMessage").textContent=res.message||"Check-in Failed";
+      qrScanLocked=false;
     }
   }catch(e){
     $("scanMessage").textContent="Connection Error. Please try again.";
