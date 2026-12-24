@@ -265,3 +265,95 @@ function playManualSound(type){
     osc.stop(start+0.15);
   });
 }
+
+async function handleSearch(){
+  const type=$("searchType").value;
+  const keyword=$("searchKeyword").value.trim();
+
+  if(!keyword)return;
+
+  $("searchBtn").disabled=true;
+  $("searchMessage").textContent="Searching...";
+  $("searchResults").innerHTML="";
+  $("newSearchBtn").hidden=true;
+
+  try{
+    const res=await api("searchMembers",{type,keyword});
+    const members=Array.isArray(res)?res:(res.members||[]);
+
+    if(res.success===false){
+      $("searchMessage").textContent=res.message||"Search Failed";
+      return;
+    }
+
+    if(!members.length){
+      $("searchMessage").textContent="Member Not Found";
+      return;
+    }
+
+    $("searchMessage").textContent="";
+    members.forEach(member=>renderSearchMember(member));
+    $("newSearchBtn").hidden=false;
+
+  }catch(e){
+    $("searchMessage").textContent="Unable to search. Please try again.";
+  }finally{
+    $("searchBtn").disabled=false;
+  }
+}
+
+function renderSearchMember(member){
+  const card=document.createElement("div");
+  card.className="glass search-result";
+
+  const fields=[
+    ["Member ID",member.memberId],
+    ["Chinese Name",member.chineseName],
+    ["English Name",member.englishName],
+    ["Email",member.email],
+    ["Phone",member.phone],
+    ["Church",member.church],
+    ["Check-in Status",member.checkedIn?"Checked-in":"Not Checked-in"]
+  ];
+
+  fields.forEach(([label,value])=>{
+    const p=document.createElement("p");
+    p.textContent=label+": "+(value??"-");
+    card.appendChild(p);
+  });
+
+  const qr=document.createElement("img");
+  qr.alt="Member QR Code";
+  qr.className="search-qr";
+  qr.src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+
+    encodeURIComponent(member.memberId||"");
+  card.appendChild(qr);
+
+  if(member.whatsappLink){
+    const link=document.createElement("a");
+    link.href=member.whatsappLink;
+    link.target="_blank";
+    link.rel="noopener";
+    link.textContent="Open WhatsApp";
+    link.className="whatsapp-link";
+    card.appendChild(link);
+  }
+
+  $("searchResults").appendChild(card);
+}
+
+function resetSearch(){
+  $("searchKeyword").value="";
+  $("searchResults").innerHTML="";
+  $("searchMessage").textContent="";
+  $("newSearchBtn").hidden=true;
+  $("searchKeyword").focus();
+}
+
+$("searchBtn").addEventListener("click",handleSearch);
+
+$("searchKeyword").addEventListener("keydown",e=>{
+  if(e.key==="Enter")handleSearch();
+});
+
+$("newSearchBtn").addEventListener("click",resetSearch);
