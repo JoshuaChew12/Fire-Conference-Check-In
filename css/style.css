@@ -255,3 +255,58 @@ button:disabled{
   color:#078f83;
   font-weight:600;
 }
+
+.register-card{
+  padding:20px;
+  margin-bottom:20px;
+}
+
+.form-section{
+  margin-bottom:24px;
+}
+
+.form-section h3{
+  margin-bottom:16px;
+  color:#078f9d;
+}
+
+.register-card label{
+  display:block;
+  margin:14px 0 6px;
+}
+
+.register-card input,
+.register-card textarea{
+  width:100%;
+  margin-bottom:5px;
+}
+
+.register-card textarea{
+  min-height:100px;
+  resize:vertical;
+}
+
+.register-card small{
+  display:block;
+  min-height:18px;
+  margin-bottom:8px;
+}
+
+.register-actions{
+  display:flex;
+  gap:12px;
+  margin-top:20px;
+}
+
+.register-actions button{
+  flex:1;
+}
+
+#registerSuccess h2{
+  color:#159b70;
+}
+
+#registerAnotherBtn{
+  width:100%;
+  margin-top:20px;
+}
