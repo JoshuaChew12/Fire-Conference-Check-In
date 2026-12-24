@@ -41,6 +41,7 @@ function openApp(){
   $("bottomNav").hidden=false;
   showPage("dashboard");
   resetIdleTimer();
+  startDashboardTimer();
 }
 
 function showPage(page){
@@ -94,23 +95,27 @@ async function loadDashboard(){
 
 async function forceLogout(expired=false){
   const token=sessionStorage.getItem("FC_TOKEN");
-  sessionStorage.removeItem("FC_TOKEN");
-
-  clearInterval(dashboardTimer);
-  clearTimeout(idleTimer);
-  resetRegisterPage();
-  clearRegisterDraft();
 
   if(token){
     try{await api("logout")}catch(e){}
   }
 
+  sessionStorage.removeItem("FC_TOKEN");
+
+  clearInterval(dashboardTimer);
+  clearTimeout(idleTimer);
+
+  clearRegisterDraft();
+  resetRegisterPage();
+
   $("appPage").hidden=true;
   $("bottomNav").hidden=true;
   $("loginPage").hidden=false;
 
-  if(expired)$("loginMessage").textContent=
-    "Session Expired. Please Login Again.";
+  if(expired){
+    $("loginMessage").textContent=
+      "Session Expired. Please Login Again.";
+  }
 }
 
 function resetIdleTimer(){
@@ -161,7 +166,6 @@ async function initApp(){
 }
 
 initApp();
-startDashboardTimer();
 
 function showManualResult(res){
   const box=$("manualResult");
