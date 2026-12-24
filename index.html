@@ -16,7 +16,7 @@
       <h2>Staff Login</h2>
       <input id="userId" type="text" placeholder="User ID">
       <input id="pin" type="password" placeholder="PIN">
-      <button id="loginBtn">Login</button>
+      <button type="button" id="loginBtn">Login</button>
       <p id="loginMessage"></p>
     </div>
   </main>
@@ -48,7 +48,7 @@
         </div>
       </div>
 
-      <button id="logoutBtn" class="secondary-btn">Logout</button>
+      <button type="button" id="logoutBtn" class="secondary-btn">Logout</button>
      </section>
 
     <!-- MANUAL -->
@@ -66,12 +66,12 @@
           spellcheck="false"
         >
 
-        <button id="manualCheckInBtn">Check-in</button>
+        <button type="button" id="manualCheckInBtn">Check-in</button>
 
         <div id="manualResult" hidden>
           <h3 id="manualResultTitle"></h3>
           <div id="manualMemberDetails"></div>
-          <button id="manualNextBtn" class="secondary-btn">
+          <button type="button" id="manualNextBtn" class="secondary-btn">
             Next
           </button>
         </div>
@@ -85,7 +85,7 @@
       <div class="glass scan-card">
         <div id="qrReader"></div>
 
-        <button id="switchCameraBtn" class="secondary-btn" hidden>
+        <button type="button" id="switchCameraBtn" class="secondary-btn" hidden>
           Switch Camera
         </button>
 
@@ -93,7 +93,7 @@
           <h3 id="scanResultTitle"></h3>
           <div id="scanMemberDetails"></div>
 
-          <button id="nextScanBtn">
+          <button type="button" id="nextScanBtn">
             Next Scan
           </button>
         </div>
@@ -124,13 +124,13 @@
           autocomplete="off"
         >
 
-        <button id="searchBtn">Search</button>
+        <button type="button" id="searchBtn">Search</button>
         <p id="searchMessage"></p>
       </div>
 
       <div id="searchResults"></div>
 
-      <button id="newSearchBtn" class="secondary-btn" hidden>
+      <button type="button" id="newSearchBtn" class="secondary-btn" hidden>
         New Search
       </button>
     </section>
@@ -199,7 +199,7 @@
       <div id="registerSuccess" class="glass register-card" hidden>
         <h2>Registration Successful!</h2>
         <div id="registeredMemberDetails"></div>
-        <button id="registerAnotherBtn">＋ Register Another Member</button>
+        <button type="button" id="registerAnotherBtn">＋ Register Another Member</button>
       </div>
 
       <div id="qrZoomOverlay" hidden>
@@ -212,11 +212,11 @@
 
   <!-- BOTTOM NAVIGATION -->
   <nav id="bottomNav" hidden>
-    <button data-page="dashboard">⌂<span>Dashboard</span></button>
-    <button data-page="manual">⌨<span>Manual</span></button>
-    <button data-page="scan">▦<span>Scan</span></button>
-    <button data-page="search">⌕<span>Search</span></button>
-    <button data-page="register">＋<span>Register</span></button>
+    <button type="button" data-page="dashboard">⌂<span>Dashboard</span></button>
+    <button type="button" data-page="manual">⌨<span>Manual</span></button>
+    <button type="button" data-page="scan">▦<span>Scan</span></button>
+    <button type="button" data-page="search">⌕<span>Search</span></button>
+    <button type="button" data-page="register">＋<span>Register</span></button>
   </nav>
 
   <script src="https://unpkg.com/html5-qrcode"></script>
