@@ -464,3 +464,62 @@ button:disabled{
   width:100%;
   margin-top:20px;
 }
+
+/* ===== RESPONSIVE & DISPLAY FIXES ===== */
+
+body{
+  min-height:100dvh;
+}
+
+#loginPage{
+  min-height:calc(100dvh - 48px);
+}
+
+/* Bottom Navigation */
+#bottomNav{
+  padding-bottom:calc(10px + env(safe-area-inset-bottom));
+}
+
+#bottomNav button{
+  min-height:48px;
+}
+
+/* QR Zoom Background */
+#qrZoomOverlay{
+  padding:20px;
+  background:rgba(15,40,48,.72);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+}
+
+#qrZoomContent{
+  width:min(85vw,420px);
+  max-height:90dvh;
+  overflow:auto;
+}
+
+/* QR Scanner Video */
+#qrReader video{
+  display:block;
+  width:100%!important;
+  max-height:60dvh;
+  object-fit:contain;
+  background:#111;
+}
+
+/* Keyboard & Accessibility */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible{
+  outline:2px solid var(--teal);
+  outline-offset:3px;
+}
+
+/* Small Screen */
+@media(max-width:380px){
+  #bottomNav button{
+    padding-left:0;
+    padding-right:0;
+  }
+}
