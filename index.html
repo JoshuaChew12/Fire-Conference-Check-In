@@ -119,8 +119,62 @@
     <!-- REGISTER -->
     <section id="registerPage" class="app-section" hidden>
       <h2>Register Member</h2>
-    </section>
 
+      <div id="registerForm" class="glass register-card">
+
+        <div class="form-section">
+          <h3>Personal Information</h3>
+
+          <label for="regChineseName">Chinese Name *</label>
+          <input id="regChineseName" type="text"
+            placeholder="Enter Chinese Name">
+
+          <small id="chineseNameStatus"></small>
+
+          <label for="regEnglishName">English Name *</label>
+          <input id="regEnglishName" type="text"
+            placeholder="Enter English Name">
+
+          <small id="englishNameStatus"></small>
+
+          <label for="regEmail">Email *</label>
+          <input id="regEmail" type="email"
+            placeholder="Enter Email">
+
+          <label for="regPhone">Phone *</label>
+          <input id="regPhone" type="tel"
+            placeholder="Enter Phone Number">
+        </div>
+
+        <div class="form-section">
+          <h3>Church Information</h3>
+
+          <label for="regChurch">Church *</label>
+          <input id="regChurch" type="text"
+            placeholder="Enter Church Name">
+
+          <label for="regRemarks">Remarks</label>
+          <textarea id="regRemarks"
+            maxlength="500"
+            placeholder="Optional remarks"></textarea>
+        </div>
+
+        <div class="register-actions">
+          <button id="registerSubmitBtn">＋ Register</button>
+          <button id="registerResetBtn" class="secondary-btn">
+            ↻ Reset
+          </button>
+        </div>
+
+        <p id="registerMessage"></p>
+      </div>
+
+      <div id="registerSuccess" class="glass register-card" hidden>
+        <h2>Registration Successful!</h2>
+        <div id="registeredMemberDetails"></div>
+        <button id="registerAnotherBtn">＋ Register Another Member</button>
+      </div>
+    </section>
   </main>
 
   <!-- BOTTOM NAVIGATION -->
