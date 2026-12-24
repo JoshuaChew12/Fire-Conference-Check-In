@@ -215,3 +215,43 @@ button:disabled{
   .stat-card strong{font-size:25px}
   #bottomNav button span{font-size:9px}
 }
+
+.search-card,.search-result{
+  padding:20px;
+  margin-bottom:16px;
+}
+
+.search-card label{
+  display:block;
+  margin:12px 0 6px;
+}
+
+.search-card input,.search-card select{
+  width:100%;
+  margin-bottom:12px;
+}
+
+.search-result p{
+  padding:9px 0;
+  margin:0;
+  border-bottom:1px solid rgba(120,150,160,.18);
+  overflow-wrap:anywhere;
+}
+
+.search-qr{
+  display:block;
+  width:180px;
+  max-width:70%;
+  margin:20px auto;
+  padding:10px;
+  background:#fff;
+  border-radius:10px;
+}
+
+.whatsapp-link{
+  display:block;
+  text-align:center;
+  margin-top:14px;
+  color:#078f83;
+  font-weight:600;
+}
