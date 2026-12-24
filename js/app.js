@@ -636,20 +636,7 @@ $("registerSubmitBtn").addEventListener(
 );
 
 $("registerAnotherBtn").addEventListener("click",()=>{
-  registerFields.forEach(id=>$(id).value="");
-
-  clearRegisterDraft();
-
-  nameCheckState.chinese=false;
-  nameCheckState.english=false;
-
-  $("chineseNameStatus").textContent="";
-  $("englishNameStatus").textContent="";
-  $("registerMessage").textContent="";
-
-  $("registerSuccess").hidden=true;
-  $("registerForm").hidden=false;
-
+  resetRegisterPage();
   $("regChineseName").focus();
   window.scrollTo({top:0,behavior:"smooth"});
 });
