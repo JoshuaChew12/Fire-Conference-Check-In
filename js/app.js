@@ -297,8 +297,13 @@ async function handleSearch(){
 
   try{
     const res=await api("searchMembers",{type,keyword});
-    const members=Array.isArray(res)?res:(res.members||[]);
-
+    if(!res.success){
+      $("searchMessage").textContent=
+        res.message||"Search Failed";
+      return;
+    }
+    const members=res.members||[];
+    
     if(res.success===false){
       $("searchMessage").textContent=res.message||"Search Failed";
       return;
