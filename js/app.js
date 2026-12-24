@@ -689,7 +689,12 @@ async function showDuplicateMember(type,name){
     keyword:name
   });
 
-  const members=Array.isArray(res)?res:(res.members||[]);
+  if(!res.success){
+    if(res.message==="Session Expired")await forceLogout(true);
+    return;
+  }
+
+  const members=res.members||[];
   if(!members.length)return;
 
   const member=members[0];
